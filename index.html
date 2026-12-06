@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Pager Kamar</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; justify-content: center; min-height: 100vh; }
+    .app { width: 100%; max-width: 460px; background: #ffffff; min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,0.06); }
+    header { background: #0f766e; color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .btn-logout { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+    main { padding: 20px; flex: 1; }
+
+    /* Kartu Login */
+    .login-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 20px; margin-top: 20px; }
+    .login-box h2 { margin-top: 0; font-size: 1.1rem; }
+    .login-box input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
+
+    /* Kartu Status */
+    .status-card { border-radius: 16px; padding: 18px; margin-bottom: 22px; border: 2px solid; transition: 0.2s; }
+    .status-baru { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+    .status-dibaca { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .status-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .status-divider { height: 1px; background: rgba(0,0,0,0.08); margin: 10px 0; }
+    .status-label { font-size: 0.78rem; opacity: 0.75; }
+    .status-msg { font-size: 1rem; font-weight: 600; margin-top: 4px; color: #0f172a; word-break: break-word; }
+
+    /* Tombol Cepat */
+    .section-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 10px; color: #334155; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+    .preset-btn { background: #f0fdfa; border: 1.5px solid #99f6e4; color: #115e59; padding: 14px 10px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; cursor: pointer; text-align: center; transition: 0.15s; }
+    .preset-btn:active { transform: scale(0.97); background: #ccfbf1; }
+
+    /* Pesan Custom */
+    textarea { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; resize: none; outline: none; }
+    textarea:focus { border-color: #0f766e; }
+    .char-count { text-align: right; font-size: 0.78rem; color: #64748b; margin: 4px 0 12px; }
+    .send-btn { width: 100%; background: #0f766e; color: #fff; border: none; padding: 15px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .send-btn:active { background: #115e59; }
+
+    /* Toast Notifikasi */
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.9rem; display: none; z-index: 99; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Pager Kamar Anak</h1>
+      <button id="btnLogout" class="btn-logout hidden">Keluar</button>
+    </header>
+
+    <main>
+      <!-- Tampilan Login (Cukup 1x saja per HP agar password tidak tertulis di GitHub) -->
+      <div id="loginView" class="login-box hidden">
+        <h2>Masuk ke Perangkat</h2>
+        <p style="font-size:0.85rem; color:#475569; margin-top:0;">Cukup login sekali di HP ini agar tersimpan otomatis.</p>
+        <input type="email" id="emailInput" placeholder="Email (contoh: alat@kamar.com)" />
+        <input type="password" id="passInput" placeholder="Password" />
+        <button id="btnLogin" class="send-btn">Masuk</button>
+        <p id="loginErr" style="color:#dc2626; font-size:0.85rem; margin-bottom:0;"></p>
+      </div>
+
+      <!-- Tampilan Utama Aplikasi -->
+      <div id="appView" class="hidden">
+        <div id="statusCard" class="status-card status-dibaca">
+          <div id="statusTitle" class="status-title">✅ Memuat status...</div>
+          <div class="status-divider"></div>
+          <div class="status-label">Pesan terakhir:</div>
+          <div id="lastMsg" class="status-msg">-</div>
+        </div>
+
+        <p class="section-title">Tombol Cepat</p>
+        <div class="presets">
+          <button class="preset-btn" data-msg="Turun nak, makan sudah siap!">🍛 Makan Siap</button>
+          <button class="preset-btn" data-msg="Ada paket di bawah, tolong ambil.">📦 Ada Paket</button>
+          <button class="preset-btn" data-msg="Tolong turun ke bawah sebentar.">⬇️ Turun Sebentar</button>
+          <button class="preset-btn" data-msg="Ibu telepon, tolong angkat HP!">📞 Angkat Telepon</button>
+        </div>
+
+        <p class="section-title">Atau Ketik Pesan Sendiri</p>
+        <textarea id="msgInput" rows="3" maxlength="80" placeholder="Tulis pesan untuk kamar atas..."></textarea>
+        <div id="charCount" class="char-count">0 / 80</div>
+        <button id="btnSend" class="send-btn">KIRIM KE KAMAR</button>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Pesan terkirim!</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+    // ================= GANTI BAGIAN INI DENGAN CONFIG FIREBASE-MU =================
+    const firebaseConfig = {
+      apiKey: "ISI_WEB_API_KEY_KAMU",
+      authDomain: "ISI-PROJECT-KAMU.firebaseapp.com",
+      databaseURL: "https://ISI-PROJECT-KAMU-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "ISI-PROJECT-KAMU"
+    };
+    // =============================================================================
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const pagerRef = ref(db, "pager_kamar");
+
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const btnLogout = document.getElementById("btnLogout");
+    const statusCard = document.getElementById("statusCard");
+    const statusTitle = document.getElementById("statusTitle");
+    const lastMsg = document.getElementById("lastMsg");
+    const msgInput = document.getElementById("msgInput");
+    const charCount = document.getElementById("charCount");
+    const btnSend = document.getElementById("btnSend");
+    const toast = document.getElementById("toast");
+
+    let unsubscribeDB = null;
+
+    function showToast(text) {
+      toast.textContent = text;
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 2200);
+    }
+
+    // Pantau status login
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginView.classList.add("hidden");
+        appView.classList.remove("hidden");
+        btnLogout.classList.remove("hidden");
+
+        // Dengarkan perubahan di /pager_kamar secara real-time
+        unsubscribeDB = onValue(pagerRef, (snapshot) => {
+          const data = snapshot.val() || {};
+          const pesan = data.pesan || "-";
+          const status = (data.status || "dibaca").toLowerCase();
+
+          lastMsg.textContent = pesan;
+          if (status === "baru") {
+            statusCard.className = "status-card status-baru";
+            statusTitle.textContent = "⏳ Menunggu Dibaca...";
+          } else {
+            statusCard.className = "status-card status-dibaca";
+            statusTitle.textContent = "✅ Sudah Dibaca!";
+          }
+        });
+      } else {
+        if (unsubscribeDB) unsubscribeDB();
+        appView.classList.add("hidden");
+        btnLogout.classList.add("hidden");
+        loginView.classList.remove("hidden");
+      }
+    });
+
+    // Tombol Login
+    document.getElementById("btnLogin").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passInput").value;
+      const errEl = document.getElementById("loginErr");
+      errEl.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        errEl.textContent = "Gagal masuk: " + err.message;
+      }
+    });
+
+    // Tombol Logout
+    btnLogout.addEventListener("click", () => signOut(auth));
+
+    // Fungsi kirim pesan ke Firebase
+    async function kirimPesan(teks) {
+      const isi = teks.trim();
+      if (!isi) return;
+      btnSend.disabled = true;
+      try {
+        await update(pagerRef, { pesan: isi, status: "baru" });
+        msgInput.value = "";
+        charCount.textContent = "0 / 80";
+        showToast("Pesan terkirim ke kamar!");
+      } catch (err) {
+        showToast("Gagal mengirim: " + err.message);
+      } finally {
+        btnSend.disabled = false;
+      }
+    }
+
+    // Event Tombol Cepat
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => kirimPesan(btn.dataset.msg));
+    });
+
+    // Event Input Custom
+    msgInput.addEventListener("input", () => {
+      charCount.textContent = `${msgInput.value.length} / 80`;
+    });
+
+    btnSend.addEventListener("click", () => kirimPesan(msgInput.value));
+  </script>
+</body>
+</html>
