@@ -3,90 +3,265 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f766e" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Pager Kamar</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #f1f5f9; color: #0f172a; display: flex; justify-content: center; min-height: 100vh; }
-    .app { width: 100%; max-width: 460px; background: #ffffff; min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,0.06); }
-    header { background: #0f766e; color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
-    .btn-logout { background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
-    main { padding: 20px; flex: 1; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --accent-soft: #f0fdfa;
+    }
 
-    /* Kartu Login */
-    .login-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 16px; padding: 20px; margin-top: 20px; }
-    .login-box h2 { margin-top: 0; font-size: 1.1rem; }
-    .login-box input { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1rem; }
+    * { box-sizing: border-box; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
 
-    /* Kartu Status */
-    .status-card { border-radius: 16px; padding: 18px; margin-bottom: 22px; border: 2px solid; transition: 0.2s; }
-    .status-baru { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
-    .status-dibaca { background: #ecfdf5; border-color: #10b981; color: #065f46; }
-    .status-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    .status-divider { height: 1px; background: rgba(0,0,0,0.08); margin: 10px 0; }
-    .status-label { font-size: 0.78rem; opacity: 0.75; }
-    .status-msg { font-size: 1rem; font-weight: 600; margin-top: 4px; color: #0f172a; word-break: break-word; }
+    .shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Header Minimalis */
+    header {
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: var(--accent-soft); color: var(--accent);
+      display: grid; place-items: center;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
+
+    .icon-btn {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.15s;
+    }
+    .icon-btn:hover { background: #f8fafc; color: var(--text); }
+
+    main { padding: 22px; flex: 1; display: flex; flex-direction: column; }
+
+    /* Form Login */
+    .login-wrap { margin: auto 0; padding: 10px 0 30px; }
+    .login-title { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.03em; margin: 0 0 6px; }
+    .login-sub { font-size: 0.88rem; color: var(--muted); margin: 0 0 24px; line-height: 1.45; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .input-wrap { position: relative; }
+    .input {
+      width: 100%; padding: 13px 14px; border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 0.95rem; color: var(--text); background: #f8fafc;
+      outline: none; transition: 0.15s;
+    }
+    .input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
+    .input-pass { padding-right: 46px; }
+
+    .eye-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px; cursor: pointer; display: grid; place-items: center; border-radius: 8px;
+    }
+    .eye-btn:hover { color: var(--text); background: #e2e8f0; }
+
+    .error-banner {
+      background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+      padding: 10px 12px; border-radius: 10px; font-size: 0.82rem; margin-bottom: 14px;
+    }
+
+    /* Status Hero Card */
+    .status-card {
+      border-radius: 18px; padding: 18px; margin-bottom: 24px;
+      border: 1px solid var(--border); transition: 0.25s;
+    }
+    .status-card.is-baru { background: #fffbeb; border-color: #fde68a; }
+    .status-card.is-dibaca { background: #f0fdf4; border-color: #bbf7d0; }
+
+    .status-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+    }
+    .is-baru .badge { background: #fef3c7; color: #b45309; }
+    .is-dibaca .badge { background: #dcfce7; color: #15803d; }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .is-baru .dot { background: #f59e0b; animation: pulse 1.2s infinite; }
+    .is-dibaca .dot { background: #16a34a; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.3); } }
+
+    .meta-time { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+    .msg-preview { font-size: 1.05rem; font-weight: 600; line-height: 1.45; color: var(--text); word-break: break-word; }
+    .msg-sender { margin-top: 8px; font-size: 0.76rem; color: var(--muted); }
 
     /* Tombol Cepat */
-    .section-title { font-size: 0.95rem; font-weight: 700; margin: 0 0 10px; color: #334155; }
-    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
-    .preset-btn { background: #f0fdfa; border: 1.5px solid #99f6e4; color: #115e59; padding: 14px 10px; border-radius: 12px; font-size: 0.92rem; font-weight: 600; cursor: pointer; text-align: center; transition: 0.15s; }
-    .preset-btn:active { transform: scale(0.97); background: #ccfbf1; }
+    .section-label { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 10px; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+    .preset-btn {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 14px 12px; text-align: left; cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .preset-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-btn:active { transform: scale(0.97); }
+    .preset-emoji { font-size: 1.25rem; }
+    .preset-title { font-size: 0.88rem; font-weight: 700; color: var(--text); }
 
-    /* Pesan Custom */
-    textarea { width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 1rem; resize: none; outline: none; }
-    textarea:focus { border-color: #0f766e; }
-    .char-count { text-align: right; font-size: 0.78rem; color: #64748b; margin: 4px 0 12px; }
-    .send-btn { width: 100%; background: #0f766e; color: #fff; border: none; padding: 15px; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; }
-    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .send-btn:active { background: #115e59; }
+    /* Input Custom */
+    .composer { position: relative; margin-bottom: 12px; }
+    textarea {
+      width: 100%; padding: 14px; padding-bottom: 28px; border: 1.5px solid var(--border);
+      border-radius: 14px; font-size: 0.95rem; resize: none; outline: none; background: #f8fafc;
+      transition: 0.15s; line-height: 1.4;
+    }
+    textarea:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
+    .char-count { position: absolute; right: 12px; bottom: 10px; font-size: 0.72rem; color: var(--muted); font-weight: 500; }
 
-    /* Toast Notifikasi */
-    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 0.9rem; display: none; z-index: 99; }
-    .hidden { display: none; }
+    .primary-btn {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      padding: 15px; border-radius: 14px; font-size: 0.96rem; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: 0.15s; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.22);
+    }
+    .primary-btn:hover { background: var(--accent-dark); }
+    .primary-btn:active { transform: scale(0.98); }
+    .primary-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #0f172a; color: #fff; padding: 11px 18px; border-radius: 99px;
+      font-size: 0.85rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: 0.25s; z-index: 99; box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <div class="shell">
     <header>
-      <h1>Pager Kamar Anak</h1>
-      <button id="btnLogout" class="btn-logout hidden">Keluar</button>
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Pager Kamar</h1>
+          <span id="userSubtitle">Menghubungkan...</span>
+        </div>
+      </div>
+
+      <button id="btnLogout" class="icon-btn hidden" title="Keluar akun">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+        </svg>
+        Keluar
+      </button>
     </header>
 
     <main>
-      <!-- Tampilan Login (Cukup 1x saja per HP agar password tidak tertulis di GitHub) -->
-      <div id="loginView" class="login-box hidden">
-        <h2>Masuk ke Perangkat</h2>
-        <p style="font-size:0.85rem; color:#475569; margin-top:0;">Cukup login sekali di HP ini agar tersimpan otomatis.</p>
-        <input type="email" id="emailInput" placeholder="Email (contoh: alat@kamar.com)" />
-        <input type="password" id="passInput" placeholder="Password" />
-        <button id="btnLogin" class="send-btn">Masuk</button>
-        <p id="loginErr" style="color:#dc2626; font-size:0.85rem; margin-bottom:0;"></p>
+      <!-- TAMPILAN LOGIN -->
+      <div id="loginView" class="login-wrap hidden">
+        <h2 class="login-title">Masuk ke Perangkat</h2>
+        <p class="login-sub">Cukup masuk sekali di HP ini agar tersimpan otomatis untuk memanggil kamar atas.</p>
+
+        <div id="loginErr" class="error-banner hidden"></div>
+
+        <div class="field">
+          <label for="emailInput">Email Perangkat</label>
+          <input type="email" id="emailInput" class="input" placeholder="contoh: ibu@kamar.com" autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="passInput">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="passInput" class="input input-pass" placeholder="Masukkan password" autocomplete="current-password" />
+            <button type="button" id="togglePass" class="eye-btn" aria-label="Tampilkan atau sembunyikan password">
+              <!-- Mata Terbuka -->
+              <svg id="eyeOpen" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+              </svg>
+              <!-- Mata Dicoret -->
+              <svg id="eyeClosed" class="hidden" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button id="btnLogin" class="primary-btn" style="margin-top: 8px;">Masuk</button>
       </div>
 
-      <!-- Tampilan Utama Aplikasi -->
+      <!-- TAMPILAN UTAMA -->
       <div id="appView" class="hidden">
-        <div id="statusCard" class="status-card status-dibaca">
-          <div id="statusTitle" class="status-title">✅ Memuat status...</div>
-          <div class="status-divider"></div>
-          <div class="status-label">Pesan terakhir:</div>
-          <div id="lastMsg" class="status-msg">-</div>
+        <div id="statusCard" class="status-card is-dibaca">
+          <div class="status-top">
+            <span class="badge">
+              <span class="dot"></span>
+              <span id="statusText">Memuat...</span>
+            </span>
+            <span id="msgTime" class="meta-time"></span>
+          </div>
+          <div id="lastMsg" class="msg-preview">-</div>
+          <div id="msgSender" class="msg-sender"></div>
         </div>
 
-        <p class="section-title">Tombol Cepat</p>
+        <p class="section-label">Panggilan Cepat</p>
         <div class="presets">
-          <button class="preset-btn" data-msg="Turun nak, makan sudah siap!">🍛 Makan Siap</button>
-          <button class="preset-btn" data-msg="Ada paket di bawah, tolong ambil.">📦 Ada Paket</button>
-          <button class="preset-btn" data-msg="Tolong turun ke bawah sebentar.">⬇️ Turun Sebentar</button>
-          <button class="preset-btn" data-msg="Ibu telepon, tolong angkat HP!">📞 Angkat Telepon</button>
+          <button class="preset-btn" data-msg="Turun nak, makan sudah siap!">
+            <span class="preset-emoji">🍛</span>
+            <span class="preset-title">Makan Siap</span>
+          </button>
+          <button class="preset-btn" data-msg="Ada paket di bawah, tolong ambil.">
+            <span class="preset-emoji">📦</span>
+            <span class="preset-title">Ada Paket</span>
+          </button>
+          <button class="preset-btn" data-msg="Tolong turun ke bawah sebentar.">
+            <span class="preset-emoji">⬇️</span>
+            <span class="preset-title">Turun Sebentar</span>
+          </button>
+          <button class="preset-btn" data-msg="Tolong angkat telepon sekarang!">
+            <span class="preset-emoji">📞</span>
+            <span class="preset-title">Angkat HP</span>
+          </button>
         </div>
 
-        <p class="section-title">Atau Ketik Pesan Sendiri</p>
-        <textarea id="msgInput" rows="3" maxlength="80" placeholder="Tulis pesan untuk kamar atas..."></textarea>
-        <div id="charCount" class="char-count">0 / 80</div>
-        <button id="btnSend" class="send-btn">KIRIM KE KAMAR</button>
+        <p class="section-label">Pesan Khusus</p>
+        <div class="composer">
+          <textarea id="msgInput" rows="3" maxlength="80" placeholder="Tulis pesan untuk dikirim ke layar kamar..."></textarea>
+          <span id="charCount" class="char-count">0 / 80</span>
+        </div>
+
+        <button id="btnSend" class="primary-btn">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+          Kirim ke Kamar
+        </button>
       </div>
     </main>
   </div>
@@ -115,42 +290,67 @@
     const loginView = document.getElementById("loginView");
     const appView = document.getElementById("appView");
     const btnLogout = document.getElementById("btnLogout");
+    const userSubtitle = document.getElementById("userSubtitle");
     const statusCard = document.getElementById("statusCard");
-    const statusTitle = document.getElementById("statusTitle");
+    const statusText = document.getElementById("statusText");
     const lastMsg = document.getElementById("lastMsg");
+    const msgTime = document.getElementById("msgTime");
+    const msgSender = document.getElementById("msgSender");
     const msgInput = document.getElementById("msgInput");
     const charCount = document.getElementById("charCount");
     const btnSend = document.getElementById("btnSend");
+    const btnLogin = document.getElementById("btnLogin");
+    const loginErr = document.getElementById("loginErr");
     const toast = document.getElementById("toast");
+
+    // Show / Hide Password
+    const passInput = document.getElementById("passInput");
+    const togglePass = document.getElementById("togglePass");
+    const eyeOpen = document.getElementById("eyeOpen");
+    const eyeClosed = document.getElementById("eyeClosed");
+
+    togglePass.addEventListener("click", () => {
+      const isHidden = passInput.type === "password";
+      passInput.type = isHidden ? "text" : "password";
+      eyeOpen.classList.toggle("hidden", isHidden);
+      eyeClosed.classList.toggle("hidden", !isHidden);
+    });
 
     let unsubscribeDB = null;
 
     function showToast(text) {
       toast.textContent = text;
-      toast.style.display = "block";
-      setTimeout(() => { toast.style.display = "none"; }, 2200);
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2300);
     }
 
-    // Pantau status login
+    function formatNama(email) {
+      const base = (email || "keluarga").split("@")[0];
+      return base.charAt(0).toUpperCase() + base.slice(1);
+    }
+
     onAuthStateChanged(auth, (user) => {
       if (user) {
         loginView.classList.add("hidden");
         appView.classList.remove("hidden");
         btnLogout.classList.remove("hidden");
+        userSubtitle.textContent = "Masuk sebagai " + formatNama(user.email);
 
-        // Dengarkan perubahan di /pager_kamar secara real-time
         unsubscribeDB = onValue(pagerRef, (snapshot) => {
           const data = snapshot.val() || {};
           const pesan = data.pesan || "-";
           const status = (data.status || "dibaca").toLowerCase();
 
           lastMsg.textContent = pesan;
+          msgTime.textContent = data.waktu ? data.waktu + " WIB" : "";
+          msgSender.textContent = data.pengirim ? "Dari: " + data.pengirim : "";
+
           if (status === "baru") {
-            statusCard.className = "status-card status-baru";
-            statusTitle.textContent = "⏳ Menunggu Dibaca...";
+            statusCard.className = "status-card is-baru";
+            statusText.textContent = "Menunggu Dibaca";
           } else {
-            statusCard.className = "status-card status-dibaca";
-            statusTitle.textContent = "✅ Sudah Dibaca!";
+            statusCard.className = "status-card is-dibaca";
+            statusText.textContent = "Sudah Dibaca";
           }
         });
       } else {
@@ -158,32 +358,44 @@
         appView.classList.add("hidden");
         btnLogout.classList.add("hidden");
         loginView.classList.remove("hidden");
+        userSubtitle.textContent = "Kamar Lantai 2";
       }
     });
 
-    // Tombol Login
-    document.getElementById("btnLogin").addEventListener("click", async () => {
+    btnLogin.addEventListener("click", async () => {
       const email = document.getElementById("emailInput").value.trim();
-      const pass = document.getElementById("passInput").value;
-      const errEl = document.getElementById("loginErr");
-      errEl.textContent = "";
+      const pass = passInput.value;
+      loginErr.classList.add("hidden");
+      btnLogin.disabled = true;
+      btnLogin.textContent = "Memeriksa...";
       try {
         await signInWithEmailAndPassword(auth, email, pass);
       } catch (err) {
-        errEl.textContent = "Gagal masuk: " + err.message;
+        loginErr.textContent = "Email atau password salah (" + err.code + ")";
+        loginErr.classList.remove("hidden");
+      } finally {
+        btnLogin.disabled = false;
+        btnLogin.textContent = "Masuk";
       }
     });
 
-    // Tombol Logout
     btnLogout.addEventListener("click", () => signOut(auth));
 
-    // Fungsi kirim pesan ke Firebase
     async function kirimPesan(teks) {
       const isi = teks.trim();
       if (!isi) return;
       btnSend.disabled = true;
+
+      const nama = formatNama(auth.currentUser?.email);
+      const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(".", ":");
+
       try {
-        await update(pagerRef, { pesan: isi, status: "baru" });
+        await update(pagerRef, {
+          pesan: isi,
+          status: "baru",
+          pengirim: nama,
+          waktu: jam
+        });
         msgInput.value = "";
         charCount.textContent = "0 / 80";
         showToast("Pesan terkirim ke kamar!");
@@ -194,12 +406,10 @@
       }
     }
 
-    // Event Tombol Cepat
     document.querySelectorAll(".preset-btn").forEach((btn) => {
       btn.addEventListener("click", () => kirimPesan(btn.dataset.msg));
     });
 
-    // Event Input Custom
     msgInput.addEventListener("input", () => {
       charCount.textContent = `${msgInput.value.length} / 80`;
     });
